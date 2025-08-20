@@ -1,22 +1,19 @@
 <?php
+use app\controllers\AuthController;
+use app\controllers\UserController;
 
+// الصفحة الرئيسية = قائمة المستخدمين
+$router->get('/', [UserController::class, 'index']);
 
-use App\Controllers\UserController;
-use App\Core\Router;
+// تسجيل الدخول والخروج
+$router->get('/login', [AuthController::class, 'loginForm']);
+$router->post('/login', [AuthController::class, 'login']);
+$router->get('/logout', [AuthController::class, 'logout']);
 
-
-$router=new Router();
-// /blog-mvc/public/
-
-// $router->get('/capstone4-mvc/public/posts',[PostController::class,'index']);
-
-// $router->get('/capstone4-mvc/public/posts/create',[PostController::class,'create']);
-
-// $router->post('/capstone4-mvc/public/posts',[PostController::class,'store']);
-
-
-$router->get('/capstone4-mvc/public/users',[UserController::class,'index']);
-
-$router->get('/capstone4-mvc/public/users/create',[UserController::class,'create']);
-
-$router->post('/capstone4-mvc/public/users',[UserController::class,'store']);
+// CRUD للمستخدمين
+$router->get('/users', [UserController::class, 'index']);
+$router->get('/users/create', [UserController::class, 'create']);
+$router->post('/users/store', [UserController::class, 'store']);
+$router->get('/users/edit', [UserController::class, 'edit']);
+$router->post('/users/update', [UserController::class, 'update']);
+$router->post('/users/delete', [UserController::class, 'delete']);

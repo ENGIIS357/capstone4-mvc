@@ -2,37 +2,60 @@
 
 namespace App\Models;
 
-use App\Core\App;
+use PDO;
+use App\core\App;
 
-class User{
-    function all(){
-        
-        $stm=App::db()->prepare("SELECT * FROM users");
-        
-        $stm->execute();
-        
-        return $stm->fetchAll();
+class User
+{
+    private $db;
+
+    public function __construct()
+    {
+        // استدعاء الاتصال من config.php
+        $this->db = App::get('db');
     }
 
-    function find($id){
-        $stm=App::db()->prepare("SELECT * FROM users WHERE id=:id");
-        $stm->execute(['id'=>$id]);
-        $stm->fetchAll();
+    // ✅ إنشاء مستخدم جديد
+    public function create($name, $email, $password, $role = 'user')
+    {
+        $sql = "INSERT INTO users (name, email, password, role) VALUES (:name, :email, :password, :role)";
+        $stmt = $this->db->prepare($sql);
+
+        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+
+        return $stmt->execute([
+            ':name'     => $name,
+            ':email'    => $email,
+            ':password' => $hashedPassword,
+            ':role'     => $role,
+        ]);
     }
 
-    function create($name,$email){
-        
-        $stm=App::db()->prepare("INSERT INTO users(name,email) VALUES (:name,:email)");
-        $stm->execute(['name'=>$name,'email'=>$email]);
+    // ✅ البحث عن مستخدم بواسطة الإيميل
+    public function findByEmail($email)
+    {
+        $sql = "SELECT * FROM users WHERE email = :email LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':email' => $email]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    function update(){
-        $stm= App::db()->prepare("UPDATE users SET name='new name', email='this is new email'");
-        $stm->execute();
+    // ✅ التحقق من تسجيل الدخول
+    public function verifyLogin($email, $password)
+    {
+        $user = $this->findByEmail($email);
+
+        if ($user && password_verify($password, $user['password'])) {
+            return $user;
+        }
+        return false;
     }
 
-    function delete($id){
-        $stm= App::db()->prepare("DELETE FROM users WHERE id=:id");
-        $stm->execute(['id'=>$id]);
+    // ✅ جلب جميع المستخدمين
+    public function all()
+    {
+        $stmt = $this->db->query("SELECT * FROM users ORDER BY id DESC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
